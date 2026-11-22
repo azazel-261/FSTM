@@ -1,8 +1,8 @@
 #include "include/fs.h"
 
 #include <fstream>
-#include <iostream>
 #include <utility>
+#include "external/include/rapidyaml.v0.16.0.singlesrc.hpp"
 
 #include "include/tracker.h"
 
@@ -18,6 +18,51 @@ namespace FSTM::Filesystem
         this -> latestFileIds = std::move(_latestFileIds);
     }
 
+    std::string Filesystem::get(const std::string &_filepath)
+    {
+        auto actualPath = std::filesystem::path(_filepath).string();
+        try
+        {
+            return latestFileIds.at(actualPath);
+        } catch (const std::exception &) { return ""; }
+    }
+
+    void Filesystem::set(const std::vector<std::string> &_filePaths, const std::string &_id)
+    {
+        const bool unset = _id.empty();
+        for (const auto &path: _filePaths)
+        {
+            auto actualPath = std::filesystem::path(path).string();
+            if (unset)
+            {
+                try
+                {
+                    latestFileIds.erase(actualPath);
+                } catch (const std::exception&) {}
+            }
+            else
+            {
+                latestFileIds[actualPath] = _id;
+            }
+        }
+    }
+
+    void Filesystem::set(const std::string &_filePath, const std::string &_id)
+    {
+        auto actualPath = std::filesystem::path(_filePath).string();
+        if (_id.empty())
+        {
+            try
+            {
+                latestFileIds.erase(actualPath);
+            } catch (const std::exception&) {}
+        }
+        else
+        {
+            latestFileIds[actualPath] = _id;
+        }
+    }
+
     Filesystem Filesystem::fromSnapshot(const std::string &_repositoryPath, const Snapshots::Snapshot &_snapshot, const std::vector<std::string> &_snapshotParents)
     {
         Filesystem out;
@@ -25,15 +70,9 @@ namespace FSTM::Filesystem
         {
             if (!_snapshotParents[0].empty()) out = load(_repositoryPath + "/.fstm/snapshots/" + _snapshotParents[0]);
         }
-        for (const auto &file : _snapshot.filePaths)
-        {
-            out.latestFileIds[file] = _snapshot.id;
-        }
+        out.set(_snapshot.filePaths, _snapshot.id);
         auto deletedFiles = Diff::findDeletedFiles(_repositoryPath, Tracker::getTrackableFiles(_repositoryPath));
-        for (const auto &deleted : deletedFiles)
-        {
-            out.latestFileIds.erase(deleted);
-        }
+        out.set(deletedFiles, "");
         return out;
     }
 

@@ -103,7 +103,7 @@ namespace FSTM::Diff
                 continue;
             }
 
-            std::string latestFileVersion = repoPath + "/.fstm/snapshots/" + fs.latestFileIds[file] + "/" + file;
+            std::string latestFileVersion = repoPath + "/.fstm/snapshots/" + fs.get(file) + "/" + file;
 
             if (!FileDiff::compare(latestFileVersion, file))
             {
@@ -131,7 +131,7 @@ namespace FSTM::Diff
                 continue;
             }
 
-            std::string latestFileVersion = repoPath + "/.fstm/snapshots/" + fs.latestFileIds[file] + "/" + file;
+            std::string latestFileVersion = repoPath + "/.fstm/snapshots/" + fs.get(file) + "/" + file;
 
             if (!FileDiff::compare(latestFileVersion, file))
             {

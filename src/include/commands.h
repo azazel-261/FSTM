@@ -11,6 +11,8 @@ namespace FSTM::Commands
 
     int statusCommand(const std::string &_repositoryPath);
 
+    int forgetCommand(const std::string &_repositoryPath, const std::string &_filename, bool recursive);
+
     // Snapshots
     int snapshotCreateCommand(const std::string &_repositoryPath, const std::string &_message);
     int snapshotTravelCommand(const std::string &_repositoryPath, const std::string &_targetName);

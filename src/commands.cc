@@ -195,7 +195,7 @@ namespace FSTM::Commands
         std::string currentSnapshotId = Snapshots::getCurrentId(_repositoryPath);
         if (currentSnapshotId.empty())
         {
-            std::cout << "Cannot retreive a snapshot to start the timeline. Please create a snapshot before creating a new timeline!" << std::endl;
+            std::cout << "Cannot retrieve a snapshot to start the timeline. Please create a snapshot before creating a new timeline!" << std::endl;
             return -1;
         }
         Timelines::Timeline tm(_name, currentSnapshotId);
@@ -361,6 +361,55 @@ namespace FSTM::Commands
         {
             std::cout << "No changes to show" << std::endl;
         }
+        return 0;
+    }
+
+    int forgetCommand(const std::string &_repositoryPath, const std::string &_filename, bool recursive)
+    {
+        std::string currentSnapshot = Snapshots::getCurrentId(_repositoryPath);
+
+        if (!std::filesystem::exists(_filename))
+        {
+            std::cout << "File cannot be found" << std::endl;
+            return -1;
+        }
+        if (currentSnapshot.empty())
+        {
+            std::cout << "No snapshot found, therefore no data to remove" << std::endl;
+            return -1;
+        }
+        if (!Timelines::Timeline::checkIfLatest(_repositoryPath, currentSnapshot))
+        {
+            std::cout << "Please do not perform this action if there's snapshots on top of this one, cause it WILL break them" << std::endl;
+            return -1;
+        }
+
+        Filesystem::Filesystem fs = Filesystem::Filesystem::load(_repositoryPath + "/.fstm/snapshots/" + currentSnapshot);
+        std::string fId = fs.get(_filename);
+        if (fId.empty())
+        {
+            std::cout << "Snapshot filesystem doesn't contain any data about the file" << std::endl;
+            return 0;
+        }
+        fs.set(_filename, "");
+        fs.write(_repositoryPath + "/.fstm/snapshots/" + currentSnapshot);
+        if (!recursive) return 0;
+
+        Snapshots::SnapshotData data = Snapshots::SnapshotData::load(_repositoryPath + "/.fstm/snapshots/" + currentSnapshot);
+        while (!data.parentIds.empty())
+        {
+            currentSnapshot = data.parentIds[0];
+            fs = Filesystem::Filesystem::load(_repositoryPath + "/.fstm/snapshots/" + currentSnapshot);
+            fId = fs.get(_filename);
+            if (fId.empty())
+            {
+                break;
+            }
+            fs.set(_filename, "");
+            fs.write(_repositoryPath + "/.fstm/snapshots/" + currentSnapshot);
+            data = Snapshots::SnapshotData::load(_repositoryPath + "/.fstm/snapshots/" + currentSnapshot);
+        }
+        std::cout << "Successfully erased file from snapshot history" << std::endl;
         return 0;
     }
 }

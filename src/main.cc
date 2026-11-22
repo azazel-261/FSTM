@@ -92,6 +92,11 @@ int main(int argc, char *argv[])
 
     CLI::App *status_command = app.add_subcommand("status", "Display the current status of the repository");
 
+    bool recursive = false;
+    CLI::App *forget_command = app.add_subcommand("forget", "Delete the file specified from the current snapshot, treating it as deleted");
+    forget_command -> add_flag("-r,--recursive", recursive,"Also \"forget\" the file in all the previous snapshots");
+    forget_command -> add_option("path", pathArg, "Path to the file") -> required();
+
     CLI11_PARSE(app, argc, argv);
 
     if (*init_command)
@@ -164,6 +169,12 @@ int main(int argc, char *argv[])
         std::string repoPath;
         MACRO_SEARCH_FOR_REPOSITORY(repoPath, repoPathArg);
         return Commands::statusCommand(repoPath);
+    }
+    if (*forget_command)
+    {
+        std::string repoPath;
+        MACRO_SEARCH_FOR_REPOSITORY(repoPath, repoPathArg);
+        return Commands::forgetCommand(repoPath, pathArg, recursive);
     }
 
     std::cout << "No command provided. Try using fstm --help for help" << std::endl;

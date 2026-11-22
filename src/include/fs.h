@@ -4,7 +4,6 @@
 #include <map>
 
 #include "snapshot.h"
-#include "../external/include/rapidyaml.v0.16.0.singlesrc.hpp"
 
 namespace FSTM::Filesystem
 {
@@ -12,6 +11,9 @@ namespace FSTM::Filesystem
     {
     public:
         std::map<std::string, std::string> latestFileIds;
+        std::string get(const std::string &_filepath);
+        void set(const std::string &_filePath, const std::string &_id);
+        void set(const std::vector<std::string> &_filePaths, const std::string &_id);
 
         Filesystem();
         explicit Filesystem(std::map<std::string, std::string> _latestFileIds);
