@@ -104,7 +104,7 @@ Similarly to snapshots, simply use `fstm.exe timeline travel [desired name]` to 
 
 THESE CAN CAUSE YOU TO LOSE DATA, USE WITH CAUTION
 
-You can use `fstm.exe return` to revert your workdir to the state of latest recorded snapshot
+You can use `fstm.exe return` to revert your workdir to the state of the current (checked out) snapshot
 
 Recorded a wrong file? Run `fstm.exe forget path/to/file` to make the latest treat the specified file as deleted. If you forget to blacklist the file, it will reappear the next time you make a snapshot. Optional argument `-r` or `--recursive` will perform the operation on any previous snapshots that have info about the file
 

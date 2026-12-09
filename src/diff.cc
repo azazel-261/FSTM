@@ -69,7 +69,7 @@ namespace FSTM::Diff
     std::vector<std::string> findDeletedFiles(const std::string &repoPath, std::vector<std::string> files)
     {
         std::string currentId = Snapshots::getCurrentId(repoPath);
-        if (currentId.empty()) return files;
+        if (currentId.empty()) return {};
 
         std::vector<std::string> out;
         Filesystem::Filesystem fs = Filesystem::Filesystem::load(repoPath + "/.fstm/snapshots/" + currentId);
